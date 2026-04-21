@@ -1,0 +1,39 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Admin check: based on provided email in runtime context
+    function isAdmin() {
+      return request.auth != null && 
+             request.auth.token.email.lower() == "yashchate63@gmail.com";
+    }
+
+    // Owner check: based on UID
+    function isOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    // Global deny for everything else
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- User Profile ---
+    match /users/{userId} {
+      // Allow any user to read profile information (needed for referrals/sync)
+      allow read: if request.auth != null;
+      // User can manage their own profile
+      allow create, update: if isOwner(userId) || isAdmin();
+    }
+
+    // --- Withdrawals ---
+    match /withdrawals/{withdrawalId} {
+      // Allow list/get for admin or the specific user
+      allow list: if request.auth != null;
+      allow get: if isAdmin() || (request.auth != null && resource.data.userId == request.auth.uid);
+      allow create: if request.auth != null;
+      allow update, delete: if isAdmin();
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "Stores user balance and participation state",
+      "type": "object",
+      "properties": {
+        "coins": { "type": "number", "description": "Current coin balance" },
+        "doneTasks": { "type": "array", "description": "List of task IDs completed today" },
+        "upiId": { "type": "string", "description": "Last used UPI ID" },
+        "lastActiveDate": { "type": "string", "description": "Date of last activity check" }
+      },
+      "required": ["coins", "doneTasks"]
+    },
+    "WithdrawalRequest": {
+      "title": "Withdrawal Request",
+      "description": "Record of a payout request",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "UID of the user" },
+        "userName": { "type": "string", "description": "Display name of the user" },
+        "upiId": { "type": "string", "description": "UPI handle for payment" },
+        "amount": { "type": "number", "description": "Requested coin amount" },
+        "status": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED"], "description": "Current status" },
+        "date": { "type": "string", "description": "Formatted date of request" },
+        "timestamp": { "type": "number", "description": "Server-side sequence for sorting" }
+      },
+      "required": ["userId", "userName", "upiId", "amount", "status", "date"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Private user profiles"
+    },
+    "/withdrawals/{withdrawalId}": {
+      "schema": "WithdrawalRequest",
+      "description": "Global collection of all withdrawal requests"
+    }
+  }
+}

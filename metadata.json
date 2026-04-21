@@ -1,0 +1,9 @@
+{
+  "name": "Online Paisa Kamao",
+  "description": "A rewards and earning app clone where users can collect coins through various activities like spinning the wheel, watching videos, and daily quests.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ],
+  "majorCapabilities": []
+}
